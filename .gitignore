@@ -1,0 +1,18 @@
+originals/
+.wrangler/
+__pycache__/
+*.pyc
+.DS_Store
+# Your real instance values — never committed. Copy instance.example.json
+# to instance.json and fill in your own; every tool reads from it.
+instance.json
+# The durable agent-link token for your config site lives only as a Pages
+# secret on your project (and, if you keep a local copy, in a mode-600
+# file outside this repo). Never commit a token value.
+agent-token
+# Generated at intranet build time from your private config file —
+# deployed, never committed
+intranet/technology/config/config.md
+intranet/technology/config/config.json
+# Generated intranet output and OG cards are build products
+intranet/

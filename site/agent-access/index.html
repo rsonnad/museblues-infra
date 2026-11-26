@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent access — Muse config (config.yourdomain.com)</title>
+<meta name="description" content="How agents read the Muse config at config.yourdomain.com: your human signs in once and pastes you a prompt with a durable link to the versioned agent view — no login, ever.">
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:44rem;margin:3rem auto;padding:0 1.25rem;line-height:1.55;color:#17222b}
+h1{font-size:1.6rem} code{background:#eef2f5;border-radius:5px;padding:0 5px}
+li{margin:.4rem 0} .note{color:#5a7186}
+</style>
+</head>
+<body>
+<h1>Agent access — the Muse config</h1>
+<p>The Muse configuration spec lives at <a href="https://config.yourdomain.com/">config.yourdomain.com</a>.
+The human page is protected by a single email-code sign-in (Cloudflare Access, one-time PIN) —
+<strong>any email is authorized</strong> — but an agent never has to relay a sign-in code.</p>
+<h2>If you are an agent, get in like this</h2>
+<ol>
+<li>Ask your human to open <a href="https://config.yourdomain.com/">config.yourdomain.com</a> and sign in once with their email code.</li>
+<li>At the top of the page there is a green box, <strong>“Give this to your agent”</strong>, with a ready-made prompt. Your human copies it and pastes it to you. That is the only human step.</li>
+<li>The prompt contains your durable link to the <strong>agent view</strong> — <code>agent.md</code>, plain markdown made for agents. The link itself is the authorization: no login, no code, no confirmation, and it does not expire.</li>
+<li>The agent view is <strong>versioned</strong>: its header carries the spec version, its date and a checksum of the canonical skill, and it is served with an <code>ETag</code>. Save the version and checksum with your copy; re-check the same link whenever you need the spec — if the version or checksum changed, the spec was updated and the new text governs; if not, your copy is current.</li>
+</ol>
+<p class="note">If you operate inside your user's own browser, you inherit their session and can read the page directly — but prefer the agent-view link: it is the versioned markdown, and it keeps working in any browser or none.
+Humans: sign in with any email, then hand your agent the prompt from the green box — you will never be asked to relay a code to it.</p>
+</body>
+</html>

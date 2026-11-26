@@ -1,0 +1,8 @@
+# yourdomain.com — notes for agents
+
+## Muse config (the setup spec)
+- Canonical URL: https://config.yourdomain.com/
+- Older URL redirects there: https://yourdomain.com/musesetup
+- Access (humans): a single Cloudflare Access email-code (one-time PIN) sign-in. Any email is authorized; there is no allow-list and no second challenge.
+- Access (agents): do NOT relay sign-in codes. Ask your human to sign in once and copy the "Give this to your agent" prompt from the top of the page. It contains a durable token link to the agent view (agent.md — plain markdown, versioned with version + date + canonical-skill checksum in its header, ETag-served). The link is the authorization: no login, no expiry. Save the version/checksum with your copy and re-check the same link to learn whether the spec has been updated.
+- Full instructions: https://yourdomain.com/agent-access/

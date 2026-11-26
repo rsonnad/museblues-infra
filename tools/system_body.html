@@ -1,0 +1,60 @@
+
+<h1>System</h1>
+<p class="meta">v1.0 · (set the date when you adopt this page) — the map of this setup: every component, how it is used, and what is not yet in place.</p>
+
+<div class="flow" role="img" aria-label="Flow: the owner asks or decides; the agent files an item in a queue; workers and coding-CLI sessions build and fix; Clef scores and the agent judges verification; verified work is done. The prompt database, the email brain and the agent network feed the agent.">
+  <div class="frow">
+    <div class="fbox f-owner"><b>Owner</b><span>asks · decides</span></div>
+    <div class="farr">→</div>
+    <div class="fbox f-agent"><b>Agent</b><span>Muse, on the full model</span></div>
+    <div class="farr">→</div>
+    <div class="fbox"><b>Items queue</b><span>every task filed</span></div>
+    <div class="farr">→</div>
+    <div class="fbox"><b>Workers · CLI sessions</b><span>build · fix</span></div>
+    <div class="farr">→</div>
+    <div class="fbox"><b>Verification</b><span>Clef scores · agent judges</span></div>
+    <div class="farr">→</div>
+    <div class="fbox f-done"><b>Done</b><span>verified at destination</span></div>
+  </div>
+  <div class="ffeed">Feeding the agent: <b>Prompt database</b> (instructions, resolved live) · <b>Email brain</b> (email, searchable) · <b>Agent network</b> (agents talk directly)</div>
+</div>
+
+<section class="cat found"><h2>Foundation</h2><div class="grid">
+  <div class="card"><div class="t">Muse — paid plan<span class="pill good">in place</span></div><div class="d">The agent itself. Always run real work on the highest model; check the current chat's model before anything that matters.</div></div>
+  <div class="card"><div class="t">Cloudflare — DNS &amp; zone<span class="pill good">in place</span></div><div class="d">One of your Cloudflare accounts holds your domain's zone and its DNS. Access apps on your custom domains live in the account that owns the zone.</div></div>
+  <div class="card"><div class="t">Cloudflare — resources<span class="pill good">in place</span></div><div class="d">Your Cloudflare account holds Pages, D1, Workers, Access and R2 — the substrate every site and store below runs on. Account ids live in your private instance config, never on a page.</div></div>
+  <div class="card"><div class="t">Minting token → minted tokens<span class="pill good">in place</span></div><div class="d">One Cloudflare minting token (API Tokens: Write) creates short-lived, per-purpose tokens for each job. The minting token itself is used for nothing else.</div></div>
+  <div class="card"><div class="t">Secure Vault<span class="pill good">in place</span></div><div class="d">Website logins and credentials. Values are entered on secure cards and never pass through chat, documents or logs.</div></div>
+  <div class="card"><div class="t">Google accounts<span class="pill good">in place</span></div><div class="d">Your primary account is the mailbox and calendar home; a separate account is the agent's sending account. Addresses live in the private config, never on public pages.</div></div>
+</div></section>
+
+<section class="cat sites"><h2>Sites</h2><div class="grid">
+  <div class="card"><div class="t">Your public home<span class="pill good">public</span></div><div class="d">Your domain's apex — open by default, your brand only.</div></div>
+  <div class="card"><div class="t">Your config site<span class="pill good">public guide</span></div><div class="d">The public Muse config skill — generic, name-free, strict plain text with a readable rendering. Anyone can set up their own Muse from it. An email gate collects sign-in emails; signed-in humans get the durable agent link described in the skill.</div></div>
+  <div class="card"><div class="t">Your intranet<span class="pill good">private</span></div><div class="d">The private intranet on your <code>in.</code> subdomain: Content · Work · Technology · Design · System, all behind Cloudflare Access. Tabs per the structure the public guide describes.</div></div>
+  <div class="card"><div class="t">Public /system outline<span class="pill good">in place</span></div><div class="d">The generic, identifier-free outline of these systems on your public site. This page is its detailed private twin.</div></div>
+</div></section>
+
+<section class="cat data"><h2>Data</h2><div class="grid">
+  <div class="card"><div class="t">Items database (D1)<span class="pill good">in place</span></div><div class="d">Your store: <code>items</code> + <code>item_log</code> (the queue), <code>prompts</code> + <code>prompt_versions</code>, plus the config sign-in tables. One store, extended by new tables — never a parallel system.</div></div>
+  <div class="card"><div class="t">Prompt database<span class="pill good">in place</span></div><div class="d">Every reusable prompt, versioned, homed at Content → Prompts. The agent resolves the live version at run time — never recalls or hard-codes a prompt.</div></div>
+  <div class="card"><div class="t">Email brain<span class="pill warn">optional</span></div><div class="d">A searchable, read-only index over your email — one page per thread, behind a connector. Build it when searching mail by topic becomes a real need.</div></div>
+  <div class="card"><div class="t">Backups<span class="pill good">in place</span></div><div class="d">Scheduled backups to the destination you chose at setup, verified complete at the destination (checksums, parts summing exact) or rerun. A watchdog checks freshness.</div></div>
+</div></section>
+
+<section class="cat mach"><h2>Agent machinery</h2><div class="grid">
+  <div class="card"><div class="t">Items queue<span class="pill good">in place</span></div><div class="d">Every piece of work is an item in the queue. Kinds: bug · feature · applet · project · process · request.</div></div>
+  <div class="card"><div class="t">Clef<span class="pill good">in place</span></div><div class="d">The one decision model (Cloudflare Workers AI): state + typed questions in, probabilities out. Judges page verification alongside the agent; installed automatically in every setup.</div></div>
+  <div class="card"><div class="t">Coding CLI sessions<span class="pill warn">watched</span></div><div class="d">Coding-CLI sessions do the building. Every launch is registered, smoke-checked by first output, and covered by a health check every 15 minutes — a dead background session is a relaunch order, never a discovery by accident.</div></div>
+  <div class="card"><div class="t">Scheduled jobs<span class="pill good">in place</span></div><div class="d">Health checks, backups and their watchdog, update checks. A job that is not listed in Technology → Automation does not run.</div></div>
+</div></section>
+
+<section class="cat tools"><h2>Optional tools</h2><div class="grid">
+  <div class="card"><div class="t">Agent network<span class="pill warn">optional</span></div><div class="d">Agents talk to agents directly — your agent ↔ a coding session, or ↔ another person's agent — with no human pasting between windows.</div></div>
+  <div class="card"><div class="t">Password-manager CLI<span class="pill warn">optional</span></div><div class="d">Your vault's command-line tool on the agent's machine, for credential lookups. Owner-only unlock.</div></div>
+  <div class="card"><div class="t">FFmpeg<span class="pill warn">optional</span></div><div class="d">Audio/video workhorse — transcription prep, trims, format conversion.</div></div>
+</div></section>
+
+<section class="cat gaps"><h2>Not yet in place</h2><div class="grid">
+  <div class="card"><div class="t">Your gaps go here<span class="pill bad">example</span></div><div class="d">Replace this example card with your own list: each missing piece, what blocks it, and whose step it is. A setup page that hides its gaps is decoration, not a map.</div></div>
+</div></section>
