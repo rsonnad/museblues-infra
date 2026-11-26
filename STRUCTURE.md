@@ -28,7 +28,12 @@ at run time, so no Cloudflare id literals live in the code at all.
   "Give this to your agent" prompt box, with your config host filled in
   from the instance file); `build_agent_md.py` renders the versioned
   agent view.
+- `migrations/` — the database structure as numbered SQL migrations:
+  0001 the items queue, 0002 content/prompts/knowledge, 0003
+  logs/models/settings, 0004 the config-site tables. See
+  `migrations/README.md`.
 - `config-site/site/` — the config site as deployed: the rendered page,
+  the features picker page (`features.html`),
   the skill files, the generated agent view (`agent.md`), and
   `functions/_middleware.js`, the Pages middleware that serves only those
   files and checks the durable agent token on the `/a/<token>/` paths.
@@ -48,6 +53,10 @@ at run time, so no Cloudflare id literals live in the code at all.
   including your public config repo.
 - `tools/sync_config_users.py` — syncs config-site sign-ins from the
   Access audit log into your D1 sign-in tables.
+- `tools/apply_migrations.py` — applies the numbered SQL migrations in
+  `migrations/` to a D1 database (items database by default, the config
+  site's database with `--config-site`), recording each in a
+  `schema_migrations` table; safe to re-run.
 - `tools/probe_access.py` — a read-only listing of your Access apps,
   policies and Pages projects, for diagnosis.
 - `site/` — a minimal public-site template: a placeholder homepage for

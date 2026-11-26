@@ -1,1 +1,34 @@
-{"agent_sending_email":"agent@example.com","art_file":"art.jpg","brand_name":"Your Brand","cloudflare_account_id":"00000000000000000000000000000000","config_subdomain":"config","d1_database_id":"00000000-0000-0000-0000-000000000000","d1_database_name":"your-database","dns_token_file":"~/.config/cloudflare-dns/token","domain":"yourdomain.com","intranet_subdomain":"in","items_queue_url":"https://yourdomain.com/items/","minter_connector":"custom.cloudflare","minter_connector_zone":"custom.cloudflare","owner_email":"owner@example.com","pages_project_config":"your-config-site","pages_project_intranet":"your-intranet","pages_project_public":"your-public-site","private_config_file":"~/AGENTS.md","public_config_repo":"~/coding-projects/your-config-repo","token_permission_groups":["Pages Read","Pages Write","Access: Apps and Policies Read","Access: Apps and Policies Write","D1 Read","D1 Write","DNS Write","Zone Read"],"zone_id":"00000000000000000000000000000000","zone_owner_account_id":"00000000000000000000000000000000"}
+{
+ "agent_sending_email": "agent@example.com",
+ "art_file": "art.jpg",
+ "brand_name": "Your Brand",
+ "cloudflare_account_id": "00000000000000000000000000000000",
+ "config_d1_database_id": "00000000-0000-0000-0000-000000000000",
+ "config_subdomain": "config",
+ "d1_database_id": "00000000-0000-0000-0000-000000000000",
+ "d1_database_name": "your-database",
+ "dns_token_file": "~/.config/cloudflare-dns/token",
+ "domain": "yourdomain.com",
+ "intranet_subdomain": "in",
+ "items_queue_url": "https://yourdomain.com/items/",
+ "minter_connector": "custom.cloudflare",
+ "minter_connector_zone": "custom.cloudflare",
+ "owner_email": "owner@example.com",
+ "pages_project_config": "your-config-site",
+ "pages_project_intranet": "your-intranet",
+ "pages_project_public": "your-public-site",
+ "private_config_file": "~/AGENTS.md",
+ "public_config_repo": "~/coding-projects/your-config-repo",
+ "token_permission_groups": [
+  "Pages Read",
+  "Pages Write",
+  "Access: Apps and Policies Read",
+  "Access: Apps and Policies Write",
+  "D1 Read",
+  "D1 Write",
+  "DNS Write",
+  "Zone Read"
+ ],
+ "zone_id": "00000000000000000000000000000000",
+ "zone_owner_account_id": "00000000000000000000000000000000"
+}

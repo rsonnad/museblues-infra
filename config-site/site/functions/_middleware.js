@@ -2,8 +2,9 @@
 // Live example: the original instance of this setup runs at config.museblues.com.
 // "/" serves a readable HTML rendering of the config skill; the canonical
 // skill itself stays a strict plain-text file at /SKILL.md and
-// /muse-config.txt. Nothing else exists here; everything else is a plain
-// 404. No tracking, no logging of visitors.
+// /muse-config.txt. The only other page is /features, the features picker
+// for signed-in humans. Everything else is a plain 404. No tracking, no
+// logging of visitors.
 // (Any earlier spec host is retired — no redirect is served for it.)
 //
 // Agent link: after the human signs
@@ -75,12 +76,56 @@ export async function onRequest(context) {
     });
   }
 
+  // Features picker: a signed-in human ticks the features they want; the
+  // page builds their agent prompt from the picks. Picks are saved per
+  // sign-in email in D1 (table config_feature_picks) so the page remembers
+  // them; the prompt itself is what the agent actually uses, so saving is
+  // a convenience, never a dependency. Identity comes from the Access
+  // header; the token path uses the fixed identity "agent-link".
+  async function picksGet(identity) {
+    if (!env.DB || !identity) return { picks: null };
+    try {
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS config_feature_picks (email TEXT PRIMARY KEY, picks TEXT, updated_at TEXT)").run();
+      const row = await env.DB.prepare("SELECT picks FROM config_feature_picks WHERE email = ?").bind(identity).first();
+      return { picks: row && row.picks ? JSON.parse(row.picks) : null };
+    } catch (e) { return { picks: null }; }
+  }
+  async function picksSave(identity, body) {
+    if (!env.DB || !identity) return { saved: false };
+    try {
+      const picks = Array.isArray(body && body.picks) ? body.picks.filter((x) => typeof x === "string").slice(0, 64) : [];
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS config_feature_picks (email TEXT PRIMARY KEY, picks TEXT, updated_at TEXT)").run();
+      await env.DB.prepare("INSERT INTO config_feature_picks (email, picks, updated_at) VALUES (?, ?, ?) ON CONFLICT(email) DO UPDATE SET picks = excluded.picks, updated_at = excluded.updated_at")
+        .bind(identity, JSON.stringify(picks), new Date().toISOString()).run();
+      return { saved: true, count: picks.length };
+    } catch (e) { return { saved: false }; }
+  }
+  function json(obj, status) {
+    return new Response(JSON.stringify(obj), { status: status || 200, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+  }
+  async function featuresRoute(rest, identity) {
+    if (rest === "features" || rest === "features/") {
+      const r = await serveAsset("/features.html", "text/html; charset=utf-8");
+      if (r) return r;
+      return notFound();
+    }
+    if (rest === "features/picks" && request.method === "GET") return json(await picksGet(identity));
+    if (rest === "features/save" && request.method === "POST") {
+      let body = null;
+      try { body = await request.json(); } catch (e) {}
+      return json(await picksSave(identity, body));
+    }
+    return null;
+  }
+
   // Token path: /a/<token>[/SKILL.md|/muse-config.txt|/]
   if (path === "/a" || path.startsWith("/a/")) {
     const parts = path.split("/").filter((s) => s.length > 0); // ["a", token, rest?]
     const given = parts[1] || "";
     if (!tokenOk(given)) return notFound();
     const rest = parts.slice(2).join("/");
+    const fr = await featuresRoute(rest, "agent-link");
+    if (fr) return fr;
     if (rest === "" ) {
       const r = await serveAsset("/index.html", "text/html; charset=utf-8");
       if (r) return r;
@@ -96,6 +141,13 @@ export async function onRequest(context) {
     return notFound();
   }
 
+  // Features picker for signed-in humans (Access has already let them in).
+  {
+    const identity = request.headers.get("cf-access-authenticated-user-email") || "";
+    const rest = path.replace(/^\//, "");
+    const fr = await featuresRoute(rest, identity);
+    if (fr) return fr;
+  }
   if (path === "/agent.md") {
     const r = await serveAsset("/agent.md", "text/markdown; charset=utf-8");
     if (r) return r;

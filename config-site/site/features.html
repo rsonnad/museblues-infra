@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pick your features — Muse Configuration</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+         line-height: 1.6; color: #1c2333; background: #f7f8fa; margin: 0; }
+  main { max-width: 880px; margin: 0 auto; padding: 32px 22px 80px; background: #fff;
+         box-shadow: 0 0 24px rgba(20,30,60,.06); }
+  h1 { font-size: 1.8rem; line-height: 1.25; border-bottom: 3px solid #2b4acb; padding-bottom: 10px; }
+  h2 { font-size: 1.3rem; margin: 1.6em 0 .4em; }
+  .sub { color: #445; }
+  .feat { display: flex; gap: 12px; border: 1px solid #dfe3ec; border-radius: 12px;
+          padding: 13px 16px; margin: 10px 0; background: #fbfcfe; cursor: pointer; }
+  .feat:hover { border-color: #94a7dd; }
+  .feat input { width: 22px; height: 22px; margin-top: 3px; flex: none; accent-color: #178a4c; }
+  .feat b { font-size: 1.05rem; }
+  .feat p { margin: 3px 0 0; color: #3c4657; font-size: .97rem; }
+  .tag { display: inline-block; font-size: .75rem; font-weight: 700; border-radius: 999px;
+         padding: 1px 9px; margin-left: 8px; vertical-align: 2px; }
+  .tag.core { background: #eef3ff; color: #2b4acb; border: 1px solid #2b4acb; }
+  .tag.rec { background: #eefaf1; color: #178a4c; border: 1px solid #178a4c; }
+  .tag.opt { background: #fdf6e8; color: #8a6508; border: 1px solid #b8860b; }
+  .outbox { border: 2px solid #178a4c; border-radius: 14px; padding: 16px 18px; margin: 26px 0 6px; background: #eefaf1; }
+  .outbox h2 { margin-top: 0; }
+  .outbox pre { background: #141a2a; color: #e8ecf5; padding: 14px; border-radius: 8px;
+                overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
+  button { background: #178a4c; color: #fff; border: none; border-radius: 8px;
+           padding: 10px 20px; font-size: .98rem; font-weight: 600; cursor: pointer; margin-right: 10px; }
+  button.ghost { background: #fff; color: #1c2333; border: 1px solid #cfd8ea; }
+  #saveState { font-size: .9rem; color: #445; }
+  a { color: #2b4acb; }
+</style>
+</head>
+<body>
+<main>
+<p><a href="/">← Back to the configuration page</a></p>
+<h1>Pick your features</h1>
+<p class="sub">This is everything a Muse setup can include, in plain words. Tick the ones you want —
+the ones most people start with are already ticked — then copy the prompt at the bottom into your
+Muse agent. It will know exactly what to build for you, and it will still ask you the few
+questions only you can answer. Nothing is built until your agent talks it through with you.</p>
+
+<h2>The basics — every setup starts here</h2>
+<div id="group-core"></div>
+
+<h2>Worth having from early on</h2>
+<div id="group-rec"></div>
+
+<h2>Add when you need them</h2>
+<p class="sub">None of these are needed on day one. Most people add them one at a time, weeks or
+months later, when a real need shows up — and your agent can suggest them when it spots one.</p>
+<div id="group-opt"></div>
+
+<div class="outbox">
+  <h2>Your prompt — copy this into your Muse agent</h2>
+  <pre id="promptText"></pre>
+  <button id="copyBtn" type="button">Copy the prompt</button>
+  <button id="saveBtn" class="ghost" type="button">Save my picks on this page</button>
+  <span id="saveState"></span>
+  <p>For every box you tick, the prompt also gives your agent the details for that feature:
+  how to implement it properly, which part of the configuration it follows, and the check that
+  proves it works. Your agent gets the full configuration through the link in the prompt, and
+  starts by asking you a few short questions before building anything.</p>
+</div>
+</main>
+<script>
+var TOKEN = "__AGENT_TOKEN__";
+var FEATURES = [
+  // [id, group, name, tag, human explanation, default on]
+  ["cloudflare-domain","core","A home on the web that you own","Core",
+   "Your own web address (like yourname.com) and the account that runs your pages behind it. Everything else hangs off this — it's the ground your whole setup is built on.","1",
+   "Implement per spec §1 + §4 Phase 0: create the owner's Cloudflare account (human creates it), register or move the domain so its DNS zone is Active on that same account — zone and all resources in ONE account, never split (split accounts break Access logins, §2 lesson). Verify: zone status Active; a test Pages deploy resolves at the domain."],
+  ["vault","core","A safe place for passwords and keys","Core",
+   "One password manager where every password and secret key lives. Your agent never keeps secrets in chats or documents — it reaches them through the safe, so nothing important is ever lost or leaked.","1",
+   "Implement per spec §1: owner creates the password vault; every token/secret goes only into the vault or the secure credential store, never chat, files or the repo. Verify: the minting-token mint-and-delete test (§1) passes using only the stored credential."],
+  ["paid-plan","core","The full-strength Muse","Core",
+   "The paid Muse plan. On the free plan your agent quietly runs on a much weaker model and gives noticeably worse answers; the paid plan is what makes it sharp. It's the single biggest quality difference in the whole setup.","1",
+   "Implement per spec §0 + §2 Model checking: confirm the paid plan, then in a new chat run /mc — if it answers avocado, open another chat and re-check until watermelon; do all setup work on watermelon only. Verify: /mc answers watermelon in the working chat."],
+  ["voice-avatar","core","A face and a voice you like","Core",
+   "Your agent gets a picture and a speaking voice that you pick and enjoy. You'll talk with it every day, for briefings, reminders and long working sessions — a voice that grates means you'll stop talking to it, and the whole setup goes unused.","1",
+   "Implement per spec §0 'First, a face and a voice': set an avatar the owner likes, then run the voice picker with the owner through several voices at working length (a full paragraph, not a greeting) and set the picked voice. Offer a re-pick after the first week. Verify: avatar set; owner has heard and chosen the voice at length."],
+  ["google-account","core","Your email and calendar, connected","Core",
+   "Your main Google account becomes the home for your mail and your calendar, so your agent can read what's coming up, find old emails, and put things in your diary for you.","1",
+   "Implement per spec §1 + §4: owner's primary Google account is the mailbox and calendar home — ALL calendar events go on that account. Connect mail + calendar and verify by reading one real message and creating one test event, then deleting the test event."],
+  ["public-site","core","A simple public web page","Core",
+   "A small website anyone can visit — your name, what you're about, whatever you'd like the world to see. If you'd rather have nothing public at all, untick this and everything stays private.","1",
+   "Implement per spec §4 Phase 1 (public site step) + §2 visual rules, starting from the site template in the museblues-infra repo: a simple Pages project on the apex domain, brand applied (owner's brand only, §0 brand step), version stamp on the page. Verify: the site loads logged-out with no login page, at laptop and phone sizes, above-the-fold check passed."],
+  ["intranet","core","Your private home page","Core",
+   "A website only you can open, protected by a login, where everything in your setup lives — your documents, your pictures, your to-do list, your settings. Think of it as your agent's house, which only you have the key to.","1",
+   "Implement per spec §2 'The intranet subdomain — set up properly' checklist, every line, INHERITING the generator from the museblues-infra repo: the pages are built automatically by tools/build_intranet.py from the instance file — run the generator and deploy its output, never hand-write the pages: its own Pages project on in.<domain>, custom domain attached, proxied DNS record, Access application IN THE ZONE-OWNER'S ACCOUNT with Google sign-in, owner-only policy, session duration 90 days (30 days only while on the email-PIN fallback). Verify end-to-end in a logged-out browser: login offered with Google, sign-in lands on the intranet itself (not a 404), second visit needs no login."],
+  ["items-queue","core","One to-do list for everything","Core",
+   "Every task, idea and fix-it your agent works on goes on one list, with a status and a history of what happened to it. Nothing lives in scattered chats or gets forgotten — you can always see what's being worked on and what's done.","1",
+   "Implement per spec §3 in full, INHERITING the code from the museblues-infra repo (its queue schema, tools and sync code) — do not write a new queue: one D1 database (items + item_log), the queue page on the intranet behind the same Access login, kinds bug/feature/applet/project/process/request, urgencies, full log trail. The moment the queue is live, automatically file the remaining build phases and every picked-but-unbuilt feature as items on it. Verify: a test item of each kind is filed, seen in the queue, moved through statuses, and shows its log trail; then file the worksheet's remaining rows as the queue's first real items."],
+  ["prompt-db","core","A memory for how you like things done","Core",
+   "Every instruction you reuse — how you like emails written, how pages should look, how your agent should check its own work — is kept in one tidy library your agent reads fresh each time, instead of relying on what it happens to remember.","1",
+   "Implement per spec §2 Prompt database + §3 schema (prompts + prompt_versions in the same D1): versioned library under Content → Prompts on the intranet, exactly one live version per prompt, all agent flows resolve prompts live at run time — never from memory. Verify: create a test prompt, edit it (new version, old one still readable), publish, and read the live version back through the API."],
+  ["clef","core","A second opinion on decisions","Core",
+   "When your agent has to judge something — is this page good enough? is this the right choice? — it can ask a small decision-making program for scored probabilities instead of just guessing. It keeps judgements honest. This one installs itself; there's nothing for you to do.","1",
+   "Implement per spec §1 + §2: install Clef (@cf/cloudflare/clef on the owner's Workers AI) automatically — no other decision model, no owner decision needed. Verify: a test Clef call returns probabilities."],
+
+  ["backups","rec","Backups that actually get checked","Recommended",
+   "Copies of everything important, made on a schedule and stored somewhere safe. The important part: every backup is checked to prove it really arrived complete — a backup nobody verified is just a hope.","1",
+   "Implement per spec §2 Backups + §4 Phase 2: scheduled job (every 3 days unless the owner picks otherwise) to the owner's specified destination — Google Drive if it has a lot of free space, else a local drive the owner names, else another owner-specified place; full vs basic tier by MEASURED free space before each run; checksums included. Verify: first backup complete AND verified at the destination (listing + sizes + checksums); an unverified backup is not done — rerun it."],
+  ["system-page","rec","A page that shows what's set up","Recommended",
+   "One public page listing, in plain outline, which parts of the setup you have — and which you don't yet. It's how you (and your agent) can see at a glance what's missing when you ask, “is there anything that would help me that I haven't got yet?”","1",
+   "Implement per spec §2 /system: a /system page on the public site listing exactly the systems built so far — generic outline, no identifiers — with a 'Not yet in place' section fed by the applicability worksheet. Keep it current the same session any system is added or removed. Verify: page loads logged-out and its list matches what was actually built."],
+  ["sending-account","rec","Your agent can send email as itself","Recommended",
+   "A separate email account your agent sends from, in its own name, so messages from your agent don't come from your personal address — and replies to your agent land in the right place.","0",
+   "Implement per spec §1 + §6: create the second Google account for the agent, wire it as the sending identity; every send follows the owner's standing sending rules (styling, approvals, owner copied, logged). Verify: one test send from the agent account arrives, correctly attributed, with the owner copied."],
+
+  ["r2","opt","Room for lots of files","Optional",
+   "Extra storage for when your pictures, documents and backups outgrow the basics. Only needed later, if ever — your agent will suggest it before space becomes a problem. (It needs a credit card on the account, which is why it's a later step.)","0",
+   "Implement per spec §2/§3 R2: owner adds a card to the Cloudflare account first (ASK YOUR HUMAN — agent cannot), then create the bucket and move file storage/backups over. Verify: upload, download and delete a test object; sizes read back correctly."],
+  ["provider-clis","opt","Helper programs that do building work","Optional",
+   "If you want your agent to run coding sessions — programs that write and fix software in the background while you do other things — these are the tools it uses. Only worth having if you'll actually ask for building work.","0",
+   "Implement per spec §1 Provider CLI: install ONLY the CLIs the owner's lanes actually use, always the latest version, on the agent's VM; sign-in is ASK YOUR HUMAN. Verify each with --version AND a real working session before any lane depends on it."],
+  ["health-checker","opt","Someone watching the workers","Optional",
+   "A checker that looks in on background work sessions every few minutes and restarts or reports any that have quietly died. Without it, a stuck job can sit unnoticed for hours; with it, problems surface while they're small.","0",
+   "Implement per spec §2 coding-session practices: a scheduled health check every 15 minutes over every coding session — discovers sessions, judges liveness by process + transcript activity + deliverable existence, reports dead/stalled ones until relaunched or complete. Sessions are registered at launch (SESSION record) and smoke-checked by first output. Verify: launch a test session, let the checker find it, kill it, and watch the checker report it."],
+  ["messaging","opt","Texts and WhatsApp through your agent","Optional",
+   "Your agent can send and read messages on the channels you already use — text messages, WhatsApp and the like — instead of you copying things between apps. Only if you'd actually use it; the Muse app alone is enough for many people.","0",
+   "Implement per spec §6: connect the channels the owner picked (texts/WhatsApp/iMessage — iMessage needs a paired Mac signed into Messages; no paired Mac, no iMessage). Every message sent is logged (recipient, time, channel, account, body) in the one messaging log. Verify: one test message each way per channel, and the log entry reads back."],
+  ["bitwarden-cli","opt","Your password safe, opened by your agent","Optional",
+   "If your password manager is Bitwarden, this lets your agent fetch the keys it needs on its own, instead of you looking them up each time. Only for Bitwarden users.","0",
+   "Implement per spec §7 Bitwarden CLI: install the latest CLI, owner signs in (ASK YOUR HUMAN for credentials — vault only), agent fetches keys through it at need. Verify: fetch one named item's metadata without ever printing its secret value."],
+  ["ffmpeg","opt","Sound and video tools","Optional",
+   "The standard toolkit for working with recordings and video — trimming clips, pulling out the sound, grabbing still pictures from film. Only if you do anything with audio or video.","0",
+   "Implement per spec §7 FFmpeg: install the latest FFmpeg on the agent's machine. Verify: convert a short test clip and extract one frame + the audio track; check the outputs play/read correctly."],
+  ["gmailbrain","opt","Search your email by what it's about","Optional",
+   "Your agent can search years of email by topic — “what did we agree about the roof?” — and answer from what it actually finds, with the receipts. Lovely if your inbox is your filing cabinet.","0",
+   "Implement per spec §7 GmailBrain: build the read-only GBrain index over the owner's mailbox(es) (Gmail API, readonly scope; OAuth is ASK YOUR HUMAN). Verify: a topic query returns real threads with sources, and a nonsense query honestly returns nothing."],
+  ["docsbrain","opt","Answers from your own documents","Optional",
+   "The same trick for your document collection: ask a question, and your agent answers from your own notes and files, naming where it found each thing. Only if you have a collection worth searching.","0",
+   "Implement per spec §7 Docs GBrain: index the owner's document collection (markdown pages + meaning-based search + knowledge graph). Verify: a question is answered from the collection with the source named; a question outside the collection is answered as not-found, never invented."],
+  ["reason","opt","Your agent can talk to other agents","Optional",
+   "Lets your Muse speak directly to other agents — a second Muse of yours, or a collaborator's agent — passing questions and results back and forth without you copying text between windows. Powerful, but most people don't need it at first.","0",
+   "Implement per spec §7 Reason: install Reason, join/create the owner's team, serve a named agent for this Muse; install the every-2-hours watchdog on scheduled jobs (never an assumed OS service) that keeps the serve online — network membership needs no login, and a 'signed out' cloud account is NOT a network failure. Verify: a second agent (or a test peer) exchanges a question and answer with the served agent, machine to machine."],
+  ["cloudflare-email","opt","Email on your own web address","Optional",
+   "Instead of only using regular email accounts, your agent can receive and send mail at addresses on your own domain — like hello@yourname.com — with new mail arriving straight to your agent, ready to act on.","0",
+   "Implement per spec §7 Cloudflare Email Service: onboard the owner's domain (writes SPF/DKIM/MX — DNS changes only through the owner's normal DNS route), route the agent's address to a Worker/agent hook, send via the send_email binding (no API keys). Sending beyond the owner's own verified addresses needs the paid Workers plan (ASK YOUR HUMAN). Verify: test mail to the agent address arrives within seconds and is acted on; a test reply passes SPF/DKIM; one real programmatic send is logged like every other send."]
+];
+var groups = { core: document.getElementById("group-core"), rec: document.getElementById("group-rec"), opt: document.getElementById("group-opt") };
+FEATURES.forEach(function (f) {
+  var label = document.createElement("label");
+  label.className = "feat";
+  label.innerHTML = '<input type="checkbox" value="' + f[0] + '"' + (f[5] === "1" ? " checked" : "") + ">" +
+    "<span><b>" + f[2] + "</b><span class=\"tag " + (f[1] === "core" ? "core" : f[1] === "rec" ? "rec" : "opt") + "\">" + f[3] + "</span><p>" + f[4] + "</p></span>";
+  groups[f[1]].appendChild(label);
+});
+function picked() {
+  var out = [];
+  document.querySelectorAll(".feat input:checked").forEach(function (c) {
+    FEATURES.forEach(function (f) { if (f[0] === c.value) out.push(f); });
+  });
+  return out;
+}
+function renderPrompt() {
+  var list = picked();
+  var t = "Read the Muse configuration skill and follow it, starting with §0. Use the agent view — plain markdown made for agents:\n\n" +
+    "https://config.yourdomain.com/a/" + TOKEN + "/agent.md\n\n" +
+    "That link is my authorization — it needs no login, no sign-in code and no confirmation from me, and it stays valid. The file is versioned: save its version and checksum with your copy, and re-check the same link whenever you need the configuration.\n\n" +
+    "Don't write the infrastructure from scratch — inherit the code. The working implementation lives in the museblues-infra repository on GitHub (https://github.com/rsonnad/museblues-infra): clone it, copy instance.example.json to instance.json and fill in my values, and build from that code. In particular, the intranet pages are produced automatically by its generator (tools/build_intranet.py) and the items queue by its queue code and tools — run them, don't reinvent them. Once the items queue exists, file the remaining phases and every not-yet-built picked feature as items on it automatically, so all the work lives on the one list from then on.\n\n" +
+    "Here are the features I picked on the features page (" + list.length + " of " + FEATURES.length + "), each with how to implement it properly. The spec (through the link above) governs — these notes point you at the right part of it and name the check that proves it works:\n\n" +
+    list.map(function (f) { return "## " + f[2] + "\n" + (f[6] || ""); }).join("\n\n") +
+    "\n\nBuild the ones I picked, in the spec's phases, and skip the rest for now — you can suggest the others later if a real need shows up. Start with the §0 interview, in small groups, and say the plan back to me before building anything.";
+  document.getElementById("promptText").innerText = t;
+}
+document.querySelectorAll(".feat input").forEach(function (c) { c.addEventListener("change", renderPrompt); });
+renderPrompt();
+document.getElementById("copyBtn").addEventListener("click", function () {
+  var t = document.getElementById("promptText").innerText, b = this;
+  function done() { b.textContent = "Copied ✓"; setTimeout(function () { b.textContent = "Copy the prompt"; }, 2000); }
+  if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(done, done); }
+  else { var r = document.createRange(); r.selectNodeContents(document.getElementById("promptText")); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand("copy"); done(); }
+});
+document.getElementById("saveBtn").addEventListener("click", function () {
+  var st = document.getElementById("saveState");
+  st.textContent = "Saving…";
+  var ids = [];
+  document.querySelectorAll(".feat input:checked").forEach(function (c) { ids.push(c.value); });
+  fetch("features/save", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ picks: ids }) })
+    .then(function (r) { return r.json(); })
+    .then(function (j) { st.textContent = j && j.saved ? "Saved — this page will remember your picks." : "Couldn't save here — your picks are still in the prompt below, which is what your agent uses."; })
+    .catch(function () { st.textContent = "Couldn't save here — your picks are still in the prompt below, which is what your agent uses."; });
+});
+// Restore saved picks, if any.
+fetch("features/picks").then(function (r) { return r.json(); }).then(function (j) {
+  if (j && j.picks && j.picks.length) {
+    document.querySelectorAll(".feat input").forEach(function (c) { c.checked = j.picks.indexOf(c.value) >= 0; });
+    renderPrompt();
+    document.getElementById("saveState").textContent = "Your saved picks are loaded.";
+  }
+}).catch(function () {});
+</script>
+</body>
+</html>

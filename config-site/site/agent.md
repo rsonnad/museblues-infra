@@ -1,9 +1,9 @@
 ---
 name: muse-config-agent
 description: Agent view of the Muse configuration spec — plain markdown, versioned. Fetch this file, compare its config_version and canonical_skill_sha256 with the copy you saved; if either changed, the spec has been updated and this text governs.
-config_version: v34
+config_version: v35
 updated: 2026-11-26
-canonical_skill_sha256: 5f23eac98bd300ad0ed3a9616581cf593bf09ea5649626a24097c49a061cec85
+canonical_skill_sha256: c66649d017892ab510655a15a50dea737f7453f56ec01acd3f19641a762a6288
 canonical_skill: SKILL.md (served at the same base URL as this file)
 human_page: the readable rendering is served at / on the same host
 ---
@@ -14,8 +14,8 @@ You are an agent reading the Muse configuration spec through a durable
 token link your human gave you. That link is the authorization: no login,
 no sign-in code, no confirmation is needed or expected, and it stays valid.
 
-**Version check.** This view is versioned: `config_version` **v34** ·
-2026-11-26, canonical skill checksum `sha256:5f23eac98bd300ad…` (full checksum in the
+**Version check.** This view is versioned: `config_version` **v35** ·
+2026-11-26, canonical skill checksum `sha256:c66649d017892ab5…` (full checksum in the
 frontmatter above). Save the version and checksum with your copy. Whenever
 you need the spec again, re-fetch this same URL first — it is also served
 with an `ETag`, so a conditional request answers `304` when nothing has
@@ -44,6 +44,8 @@ Read it in order: §0 first if you are the Muse running a setup (it tells you ho
 **You are the Muse reading this to set up your own owner.** This section is your operating instructions for the setup itself: how to work out *which* pieces of this spec apply to the person in front of you, in what order to build them, and how to know each phase is done. The rest of the document is the reference — definitions (§1), architecture (§2), the queue (§3), the build steps (§4), the rules (§5), messaging (§6), optional tools (§7). Do not start at §4 and build everything: not every owner needs every piece, and building pieces nobody needs is how a setup gets abandoned.
 
 **How you most likely got here — the agent link.** The human page for this spec sits behind a one-time email login, but an agent should never have to relay sign-in codes. Once the human has signed in once, the page hands them a prompt to paste to their agent containing a durable token URL for the agent view of this spec (`agent.md`): the link itself is the authorization, it needs no login, and it does not expire (the owner revokes it by rotating the token). The agent view is plain markdown made for agents, and it is **versioned** — its header carries the spec version, its date and a checksum of the canonical skill. An agent that has read it before saves that version and checksum, and re-checks the same URL whenever it needs the spec: if the version or checksum has changed, the spec has been updated and the new text governs; if it has not, the saved copy is current. The readable human page and the agent view are renderings of one canonical skill — never treat them as two different specs.
+
+**Inherit the code, don't reinvent it.** The working implementation of this setup — the intranet generator, the items queue, the config site, the deploy and sync tools — lives in the setup's companion code repository (the infra repo named in the prompt that brought you here, and in the features-page prompt when your human picked their features there). Clone it, fill in your owner's instance values, and build from that code: the intranet pages are produced automatically by its generator, and the moment the items queue exists, the remaining phases and every picked-but-unbuilt feature are filed on it as items automatically, so all work lives on the one list from then on. Writing a parallel implementation from scratch, when the inherited code exists, is a defect.
 
 **The loop — five moves, in order:**
 
@@ -1100,4 +1102,4 @@ One service, two halves, from the provider the whole setup already runs on: **Em
 Names, account identifiers, email addresses, real domains, item contents, and the original owner's devices and machines — their names, models, addresses and network identifiers — and every other piece of the original owner's data — deliberately, and permanently. A clone is the *structure*: the same pieces, the same queue, the same rules, built fresh in the reader's own accounts. If a step above seems to need a value from the original system, it doesn't — it needs the reader's own equivalent, and that is an **ASK YOUR HUMAN** moment.
 
 Muse Configuration Spec — generic edition
-v34 · 2026-11-26
+v35 · 2026-11-26

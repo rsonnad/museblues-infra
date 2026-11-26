@@ -7,19 +7,6 @@ import markdown
 import pathlib
 _HERE = pathlib.Path(__file__).parent
 SRC = str(_HERE / "SKILL.md")
-
-# The config host in the agent-prompt box below is your own: it is read
-# from instance.json at the repo root (config_subdomain + domain), and
-# falls back to the placeholder domain from instance.example.json.
-import json as _json
-try:
-    _inst = _json.loads((_HERE.parent / "instance.json").read_text())
-except Exception:
-    try:
-        _inst = _json.loads((_HERE.parent / "instance.example.json").read_text())
-    except Exception:
-        _inst = {}
-CONFIG_HOST = (_inst.get("config_subdomain", "config") + "." + _inst.get("domain", "yourdomain.com"))
 DST = str(_HERE.parent / "config-site" / "site" / "index.html")
 
 text = open(SRC, encoding="utf-8").read()
@@ -78,10 +65,13 @@ AGENTBOX = """
   <p>You've signed in — that's the only login anyone needs. Copy the prompt below and paste it into your agent. The link inside it carries the authorization, so your agent can read the full configuration any time, with no login and no code to relay. The link does not expire; treat it like a key — share it only with your own agents.</p>
   <pre id="agentPromptText">Read the Muse configuration skill and follow it, starting with §0. Use the agent view — plain markdown made for agents:
 
-https://__CONFIG_HOST__/a/__AGENT_TOKEN__/agent.md
+https://config.yourdomain.com/a/__AGENT_TOKEN__/agent.md
 
-That link is my authorization — it needs no login, no sign-in code and no confirmation from me, and it stays valid. The file is versioned: its header gives its version and a checksum. Save those with your copy, and re-check that same link whenever you need the configuration — if the version or checksum has changed, the configuration has been updated and the new text governs; if not, your copy is current. A readable version of the same page is at https://__CONFIG_HOST__/a/__AGENT_TOKEN__/</pre>
+That link is my authorization — it needs no login, no sign-in code and no confirmation from me, and it stays valid. The file is versioned: its header gives its version and a checksum. Save those with your copy, and re-check that same link whenever you need the configuration — if the version or checksum has changed, the configuration has been updated and the new text governs; if not, your copy is current. A readable version of the same page is at https://config.yourdomain.com/a/__AGENT_TOKEN__/
+
+And inherit the implementation code instead of writing it from scratch: the working code — intranet generator, items queue, deploy tools — is at https://github.com/your-org/your-infra-repo . Clone it, fill in my instance values, and build from it; the intranet pages build automatically from its generator, and once the items queue exists, file the remaining work on it as items automatically.</pre>
   <button id="copyAgentPrompt" type="button">Copy the prompt</button>
+  <p>Not sure which parts you want? <a href="/features">Pick your features</a> — every feature explained in plain words, tick the ones you want, and the page writes a prompt for your agent with the implementation details for exactly those.</p>
 </div>
 """
 
@@ -152,6 +142,5 @@ document.getElementById("copyAgentPrompt").addEventListener("click", function ()
 </body>
 </html>
 """
-html = html.replace("__CONFIG_HOST__", CONFIG_HOST)
 open(DST, "w", encoding="utf-8").write(html)
 print("wrote", DST, len(html), "bytes")
